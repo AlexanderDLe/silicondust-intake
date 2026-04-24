@@ -26,7 +26,6 @@ import { useForm } from '@mantine/form'
 import {
   IconBuildingSkyscraper,
   IconMapPin,
-  IconUsers,
   IconTrendingUp,
   IconTarget,
   IconCheck,
@@ -99,10 +98,6 @@ const BUYING_TRIGGERS = [
 const OUTREACH_CHANNELS = ['Cold email', 'LinkedIn', 'Phone', 'Direct mail', 'Referral / warm intro']
 
 interface FormValues {
-  contactName: string
-  contactTitle: string
-  contactEmail: string
-  contactPhone: string
   pitch: string
   avgDealSize: string
   propertyTypes: string[]
@@ -117,6 +112,7 @@ interface FormValues {
   ownershipTypes: string[]
   minPortfolioProperties: number | ''
   minPortfolioUnits: number | ''
+  lookalikeCustomers: string
   competitorsDisplaced: string
   painPoints: string[]
   buyingTriggers: string[]
@@ -137,10 +133,6 @@ function App() {
 
   const form = useForm<FormValues>({
     initialValues: {
-      contactName: '',
-      contactTitle: '',
-      contactEmail: '',
-      contactPhone: '',
       pitch: '',
       avgDealSize: '',
       propertyTypes: [],
@@ -155,6 +147,7 @@ function App() {
       ownershipTypes: [],
       minPortfolioProperties: '',
       minPortfolioUnits: '',
+      lookalikeCustomers: '',
       competitorsDisplaced: '',
       painPoints: [],
       buyingTriggers: [],
@@ -165,8 +158,6 @@ function App() {
       additionalNotes: '',
     },
     validate: {
-      contactName: (v) => (v.trim().length < 2 ? 'Name required' : null),
-      contactEmail: (v) => (/^\S+@\S+\.\S+$/.test(v) ? null : 'Valid email required'),
       propertyTypes: (v) => (v.length === 0 ? 'Pick at least one property type' : null),
       primaryMarket: (v) => (v.trim().length < 2 ? 'Primary market required' : null),
       targetTitles: (v) => (v.length === 0 ? 'Pick at least one title' : null),
@@ -182,7 +173,7 @@ function App() {
         </AppShell.Header>
         <AppShell.Main>
           <Container size="md" py="xl">
-            <Alert icon={<IconCheck size={20} />} color="grandslam" variant="light" radius="md" title={`Thanks, ${submitted.contactName}!`} mb="lg">
+            <Alert icon={<IconCheck size={20} />} color="grandslam" variant="light" radius="md" title="Intake complete!" mb="lg">
               Copy the text below and send it to <strong>alexl@silicondust.com</strong> — email, Slack, text, whatever works.
             </Alert>
             <Card radius="md" shadow="sm" p="lg" style={{ background: 'white' }}>
@@ -230,18 +221,7 @@ function App() {
           <Container size="md" py={48}>
             <form onSubmit={form.onSubmit((values) => setSubmitted(values))}>
               <Stack gap="xl">
-                <SectionCard icon={<IconUsers size={24} color="white" />} title="Your contact" subtitle="Who should we report leads back to?">
-                  <Group grow>
-                    <TextInput label="Full name" placeholder="Jane Doe" required {...form.getInputProps('contactName')} />
-                    <TextInput label="Title" placeholder="VP of Sales" {...form.getInputProps('contactTitle')} />
-                  </Group>
-                  <Group grow>
-                    <TextInput label="Work email" placeholder="jane@silicondust.com" required {...form.getInputProps('contactEmail')} />
-                    <TextInput label="Phone" placeholder="(602) 555-0100" {...form.getInputProps('contactPhone')} />
-                  </Group>
-                </SectionCard>
-
-                <SectionCard icon={<IconDeviceTv size={24} color="white" />} title="Product pitch" subtitle="A tight summary we can reference in outreach.">
+<SectionCard icon={<IconDeviceTv size={24} color="white" />} title="Product pitch" subtitle="A tight summary we can reference in outreach.">
                   <Textarea
                     label="How would you describe HDGrandSlam to a property owner in one paragraph?"
                     minRows={3}
@@ -311,6 +291,14 @@ function App() {
                 </SectionCard>
 
                 <SectionCard icon={<IconTrendingUp size={24} color="white" />} title="Fit signals" subtitle="What tells us a prospect is ripe?">
+                  <Textarea
+                    label="Lookalike customers — existing happy customers we can prospect against"
+                    placeholder="e.g. The Archer Apartments (Phoenix, 320 units, Class A), River Palms RV Resort (Mesa, 180 sites)…"
+                    description="Name, location, and unit count if you have it. We'll find similar properties nearby."
+                    autosize
+                    minRows={2}
+                    {...form.getInputProps('lookalikeCustomers')}
+                  />
                   <Textarea
                     label="Incumbents / competitors you typically displace"
                     placeholder="DirecTV MDU, Spectrum Community, Xfinity Communities, Hotwire, GigaMonster…"
@@ -512,12 +500,6 @@ function formatSummary(v: FormValues): string {
   return [
     '=== HDGrandSlam MDU — Lead Gen ICP Intake ===',
     '',
-    '-- Contact --',
-    line('Name', v.contactName),
-    line('Title', v.contactTitle),
-    line('Email', v.contactEmail),
-    line('Phone', v.contactPhone),
-    '',
     '-- Product --',
     line('Pitch', v.pitch),
     line('Avg deal size', v.avgDealSize),
@@ -540,6 +522,7 @@ function formatSummary(v: FormValues): string {
     line('Min portfolio units', String(v.minPortfolioUnits)),
     '',
     '-- Fit Signals --',
+    line('Lookalike customers', v.lookalikeCustomers),
     line('Competitors displaced', v.competitorsDisplaced),
     line('Pain points', v.painPoints),
     line('Buying triggers', v.buyingTriggers),
