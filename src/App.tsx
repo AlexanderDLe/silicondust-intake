@@ -30,7 +30,6 @@ import {
   IconTrendingUp,
   IconTarget,
   IconCheck,
-  IconAntennaBars5,
   IconSettings,
   IconDeviceTv,
 } from '@tabler/icons-react'
