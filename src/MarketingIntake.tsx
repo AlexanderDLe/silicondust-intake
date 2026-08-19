@@ -66,7 +66,7 @@ function MarketingIntake() {
       <IntakeSummary
         summary={formatSummary(submitted)}
         heading="Your automation discovery intake"
-        sendTo="alexl@silicondust.com"
+        sendTo="Nick"
         onReset={() => {
           setSubmitted(null)
           clearDraft()
