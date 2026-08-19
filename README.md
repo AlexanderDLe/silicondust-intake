@@ -1,73 +1,73 @@
-# React + TypeScript + Vite
+# SiliconDust Intake Forms
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Two standalone intake forms for SiliconDust engagements, served from one Vite build behind a
+selector page. Both are client-only: nothing is submitted anywhere. On submit the answers are
+formatted into a plain-text block that the respondent copies and sends over.
 
-Currently, two official plugins are available:
+| Page              | Audience                            | Purpose                                                                     |
+| ----------------- | ----------------------------------- | --------------------------------------------------------------------------- |
+| `/`               | anyone                              | Selector — pick one of the two forms                                        |
+| `/leadgen.html`   | SiliconDust sales / HDGrandSlam MDU | Lead-generation ICP intake — property types, geography, titles, fit signals |
+| `/marketing.html` | SiliconDust marketing hire          | AI automation discovery — remit, stack, time sinks, priorities              |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Send someone straight to a form by linking its page directly; the selector is only for when they
+have not been told which one to fill.
 
-## React Compiler
+## Running it
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
+pnpm dev        # all three pages
+pnpm build      # emits dist/index.html + dist/leadgen.html + dist/marketing.html
+pnpm lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+pnpm only — never npm.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Structure
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+index.html               entry for the selector
+leadgen.html             entry for the lead-gen form
+marketing.html           entry for the automation discovery form
+src/
+├── main.tsx              mounts FormSelector
+├── leadgen.tsx           mounts LeadGenIntake
+├── marketing.tsx         mounts MarketingIntake
+├── FormSelector.tsx      root page — one card per form
+├── LeadGenIntake.tsx     lead-gen ICP form
+├── MarketingIntake.tsx   AI automation discovery form
+├── theme.ts              Mantine theme + brand colors (GREEN, DARK_BG)
+├── components/           shared chrome used by BOTH forms
+│   ├── IntakeLayout.tsx   AppShell + brand header + hero + body (IntakeShell = no hero)
+│   ├── Hero.tsx           dark hero; optional product lockup via the `image` prop
+│   ├── BrandHeader.tsx    SiliconDust logo bar
+│   ├── SectionCard.tsx    white card with green icon tile
+│   ├── SubmitBanner.tsx   dark CTA panel with the submit button
+│   └── IntakeSummary.tsx  post-submit screen + copy-to-clipboard
+└── lib/
+    ├── summary.ts         line() / section() / document() plain-text builders
+    ├── useFormDraft.ts    localStorage autosave + restore
+    └── clipboard.ts       copy with a fallback for insecure origins
+```
+
+Adding a third form means a new `*.html` entry, a new mount file, a form component, a line in
+`vite.config.ts`, and an entry in `FORMS` in `FormSelector.tsx` — the chrome comes from
+`src/components/`.
+
+## Behavior worth knowing
+
+- **Answers autosave** to `localStorage` as the respondent types, keyed per form
+  (`silicondust-leadgen-intake`, `silicondust-marketing-intake`). The draft survives a closed tab and
+  is cleared only by "Start over" — deliberately not by submitting, so a respondent who loses the
+  summary screen still has their answers.
+- **Clipboard copy degrades gracefully.** `navigator.clipboard` is undefined on insecure origins, so
+  the copy falls back to a hidden textarea and the button reports real failure rather than claiming
+  success. Deploy over HTTPS anyway.
+- **The hero product lockup is opt-in.** The lead-gen form passes the HDGrandSlam MDU TV image; the
+  marketing form omits it, since that hire's remit likely spans consumer HDHomeRun too.
+
+## Notes
+
+- Brand images are hot-linked from `silicondust.com`. If those URLs move, both heros break.
+- No backend, no tests, no deploy config. Any static host works.

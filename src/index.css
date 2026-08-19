@@ -8,7 +8,9 @@ body,
   min-height: 100vh;
 }
 
+/* Matches the page body panel so short pages (the selector, the summary screen)
+   do not show a seam where the panel ends. */
 body {
-  background: linear-gradient(180deg, #f4f7fb 0%, #e6edf6 100%);
+  background: #f6f7f8;
   color: #0a1a2f;
 }
