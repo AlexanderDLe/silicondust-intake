@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Checkbox, Group, MultiSelect, NumberInput, Select, Stack, Text, Textarea, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import {
@@ -12,6 +11,7 @@ import {
 import { IntakeLayout, IntakeSummary, SectionCard, SubmitBanner } from './components'
 import { document, line, section } from './lib/summary'
 import { useFormDraft } from './lib/useFormDraft'
+import { useIntakeSubmit } from './lib/useIntakeSubmit'
 
 const PROPERTY_TYPES = [
   'Market-rate apartments',
@@ -104,7 +104,10 @@ interface FormValues {
 }
 
 function LeadGenIntake() {
-  const [submitted, setSubmitted] = useState<FormValues | null>(null)
+  const { submitted, sendState, submit, retry, reset } = useIntakeSubmit<FormValues>({
+    subject: 'SiliconDust — Lead-Generation ICP intake',
+    format: formatSummary
+  })
 
   const form = useForm<FormValues>({
     initialValues: {
@@ -147,9 +150,10 @@ function LeadGenIntake() {
       <IntakeSummary
         summary={summary}
         heading="Your ICP intake"
-        sendTo="alexl@silicondust.com"
+        sendState={sendState}
+        onRetry={retry}
         onReset={() => {
-          setSubmitted(null)
+          reset()
           clearDraft()
         }}
       />
@@ -166,7 +170,7 @@ function LeadGenIntake() {
         alt: 'HDGrandSlam MDU TV'
       }}
     >
-      <form onSubmit={form.onSubmit((values) => setSubmitted(values))}>
+      <form onSubmit={form.onSubmit(submit)}>
         <Stack gap="xl">
           <SectionCard
             icon={<IconDeviceTv size={24} color="white" />}

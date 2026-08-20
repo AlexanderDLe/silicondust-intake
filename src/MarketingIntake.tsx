@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import { MultiSelect, Stack, Text, Textarea, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { IconArticle, IconClock, IconTarget, IconTools, IconUser } from '@tabler/icons-react'
 import { IntakeLayout, IntakeSummary, SectionCard, SubmitBanner } from './components'
 import { document, line, section } from './lib/summary'
 import { useFormDraft } from './lib/useFormDraft'
+import { useIntakeSubmit } from './lib/useIntakeSubmit'
 
 const OPPORTUNITIES = [
   'Draft blog posts and product pages from spec sheets',
@@ -36,7 +36,11 @@ export interface MarketingFormValues {
 }
 
 function MarketingIntake() {
-  const [submitted, setSubmitted] = useState<MarketingFormValues | null>(null)
+  const { submitted, sendState, submit, retry, reset } = useIntakeSubmit<MarketingFormValues>({
+    subject: 'SiliconDust — AI Automation Discovery intake',
+    format: formatSummary,
+    respondent: (v) => v.name
+  })
 
   const form = useForm<MarketingFormValues>({
     initialValues: {
@@ -66,9 +70,10 @@ function MarketingIntake() {
       <IntakeSummary
         summary={formatSummary(submitted)}
         heading="Your automation discovery intake"
-        sendTo="Nick"
+        sendState={sendState}
+        onRetry={retry}
         onReset={() => {
-          setSubmitted(null)
+          reset()
           clearDraft()
         }}
       />
@@ -81,7 +86,7 @@ function MarketingIntake() {
       title="Automation Discovery"
       subtitle="A few open questions about how your week actually goes, so we can figure out which parts are worth handing to a machine — and which are not. Short answers are fine; skip anything that does not apply."
     >
-      <form onSubmit={form.onSubmit((values) => setSubmitted(values))}>
+      <form onSubmit={form.onSubmit(submit)}>
         <Stack gap="xl">
           <SectionCard
             icon={<IconUser size={24} color="white" />}
@@ -201,7 +206,7 @@ function MarketingIntake() {
 
           <SubmitBanner
             title="Let's find the time sinks"
-            subtitle="Hit submit and you'll get a summary to send over. We'll come back with a short list of what's worth building first."
+            subtitle="Hit submit and your answers come straight to us. We'll come back with a short list of what's worth building first."
             buttonLabel="Submit discovery intake"
           />
         </Stack>
